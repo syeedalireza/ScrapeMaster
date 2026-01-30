@@ -118,3 +118,16 @@ frontend/dist/
 tmp/
 temp/
 *.tmp
+
+# Persian/Farsi Documentation (Do not push)
+*persian*
+*farsi*
+*fa.md
+*_fa.*
+*-fa.*
+README.fa.md
+README_fa.md
+docs/*_fa.md
+docs/*-fa.md
+توضیحات*
+راهنما*
