@@ -1,0 +1,31 @@
+# Dockerfile for Playwright workers
+
+FROM mcr.microsoft.com/playwright/python:v1.41.0-jammy
+
+# Set working directory
+WORKDIR /app
+
+# Copy requirements
+COPY requirements.txt .
+
+# Install Python dependencies
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Install Playwright browsers
+RUN playwright install chromium
+
+# Copy application code
+COPY scrapers ./scrapers
+COPY pipeline ./pipeline
+COPY ml ./ml
+COPY config ./config
+COPY api/core ./api/core
+
+# Create data directory
+RUN mkdir -p /app/data
+
+# Note: Running as root in Playwright container is necessary for browser execution
+# In production, use proper security policies
+
+# Run Celery worker for Playwright tasks
+CMD ["celery", "-A", "scrapers.tasks", "worker", "--loglevel=info", "--concurrency=1", "-Q", "playwright"]

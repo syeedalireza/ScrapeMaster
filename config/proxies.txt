@@ -1,0 +1,7 @@
+# Proxy list (one per line)
+# Format: http://ip:port or http://user:pass@ip:port
+
+# Add your proxy servers here
+# Example:
+# http://proxy1.example.com:8080
+# http://user:pass@proxy2.example.com:3128

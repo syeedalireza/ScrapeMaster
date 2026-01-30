@@ -1,0 +1,63 @@
+# Scraper configurations per domain
+
+domains:
+  # Example e-commerce site
+  example.com:
+    engine: scrapy
+    rate_limit: 2  # requests per second
+    proxy_required: false
+    captcha_enabled: false
+    respect_robots_txt: true
+    download_delay: 1
+    selectors:
+      title: "h1.product-title::text"
+      price: "span.price::text"
+      description: "div.description p::text"
+      image: "img.product-image::attr(src)"
+      category: "nav.breadcrumb a::text"
+    config:
+      max_pages: 100
+      follow_links: true
+      max_depth: 2
+
+  # Example news site
+  news-site.com:
+    engine: auto
+    rate_limit: 1
+    proxy_required: false
+    selectors:
+      title: "h1.article-title::text"
+      author: "span.author::text"
+      date: "time.published::attr(datetime)"
+      content: "article.content p::text"
+    config:
+      max_pages: 50
+      follow_links: false
+
+  # Example JavaScript-heavy site
+  spa-site.com:
+    engine: playwright
+    rate_limit: 1
+    proxy_required: true
+    download_delay: 2
+    config:
+      headless: true
+      wait_for_selector: "div.content"
+      screenshot: false
+      block_media: true
+
+# Global default settings
+defaults:
+  engine: auto
+  rate_limit: 2
+  download_delay: 1
+  respect_robots_txt: true
+  proxy_required: false
+  captcha_enabled: false
+  user_agent_rotation: true
+  
+  config:
+    max_pages: 10
+    follow_links: false
+    max_depth: 1
+    timeout: 30
