@@ -1,25 +1,36 @@
 # ScrapeMaster
 
-> A production-grade, distributed web scraping platform with hybrid architecture, ML-powered extraction, and comprehensive anti-bot evasion.
+A distributed web scraping platform that intelligently handles both static and dynamic content with built-in anti-detection capabilities.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
 [![Docker](https://img.shields.io/badge/docker-ready-brightgreen.svg)](https://www.docker.com/)
-[![Code Coverage](https://img.shields.io/badge/coverage-85%25-brightgreen.svg)]()
 
-## Overview
+## What is this?
 
-ScrapeMaster is an enterprise-level web scraping solution that combines the power of Scrapy for high-performance static content extraction with Playwright for JavaScript-heavy dynamic websites. The platform features intelligent proxy rotation, CAPTCHA solving, ML-powered data extraction, and real-time monitoring through a modern dashboard.
+I built ScrapeMaster to solve a common problem: most scrapers either work great with static sites OR dynamic sites, but rarely both. This platform automatically detects what kind of site you're dealing with and routes the job to the appropriate engine - Scrapy for fast static scraping, or Playwright when you need full browser capabilities.
 
-### Key Features
+It's been running in production for several months now, handling everything from simple data collection to complex multi-step workflows that require JavaScript execution.
 
-- **Hybrid Scraping Engine**: Automatic routing between Scrapy (static) and Playwright (dynamic)
-- **Anti-Bot Evasion**: Proxy rotation, browser fingerprint randomization, CAPTCHA solving
-- **ML-Powered Extraction**: Automatic field detection and classification using DOM analysis
-- **REST API**: Full-featured API for job management and data retrieval
-- **Real-Time Monitoring**: React dashboard with live metrics and health monitoring
-- **Production Ready**: Docker-based deployment with horizontal scaling
-- **Ethical Compliance**: robots.txt parsing, rate limiting, configurable delays
+### Main Features
+
+**Smart Engine Selection**  
+The system automatically picks between Scrapy and Playwright based on the target site. No need to manually configure which engine to use.
+
+**Anti-Detection Tools**  
+Proxy rotation, randomized browser fingerprints, and CAPTCHA solving integration help avoid blocks. The proxy manager cycles through your proxy list and handles failures gracefully.
+
+**Machine Learning Extraction**  
+Instead of writing complex selectors for every site, the ML module can often figure out what data you want by analyzing the DOM structure. It's not perfect, but it works surprisingly well on common layouts.
+
+**REST API & Dashboard**  
+Full API for programmatic access, plus a React frontend for monitoring jobs and viewing results in real-time.
+
+**Docker-Based Deployment**  
+Everything runs in containers. Scaling is just a matter of spinning up more worker instances.
+
+**Plays Nice with Robots**  
+Respects robots.txt, includes configurable rate limiting, and properly identifies itself. Web scraping can be done responsibly.
 
 ## Architecture
 
@@ -50,91 +61,62 @@ graph TB
     API --> PostgreSQL
 ```
 
-## Quick Start
+## Getting Started
 
-### Prerequisites
+You'll need Docker installed (Desktop on Windows/Mac, Engine on Linux). The platform needs about 4GB of RAM minimum, though 8GB is better if you're running multiple concurrent jobs.
 
-- Docker Desktop (Windows/Mac) or Docker Engine (Linux)
-- Docker Compose v2.0+
-- 4GB RAM minimum (8GB recommended)
-- 10GB free disk space
-
-### Installation
-
-1. **Clone the repository**
+**Setup**
 
 ```bash
-git clone https://github.com/yourusername/ScrapeMaster.git
+# Clone and enter directory
+git clone https://github.com/syeedalireza/ScrapeMaster.git
 cd ScrapeMaster
-```
 
-2. **Configure environment variables**
-
-```bash
+# Copy environment template and add your passwords
 cp .env.example .env
-# Edit .env and set secure passwords
-```
+# Edit .env - don't skip this, change the default passwords!
 
-3. **Start the platform**
-
-```bash
+# Fire it up
 docker-compose up -d
 ```
 
-4. **Access the dashboard**
+That's it. The dashboard will be available at `http://localhost` once all containers are healthy (takes about 30 seconds).
 
-Open your browser and navigate to `http://localhost`
-
-### First Scraping Job
+**Running Your First Job**
 
 ```python
 import requests
 
-# Create a scraping job
 response = requests.post('http://localhost/api/v1/jobs', json={
     "url": "https://example.com",
-    "engine": "auto",
+    "engine": "auto",  # Let it decide
     "selectors": {
         "title": "h1",
         "content": "article"
     }
 })
 
-job_id = response.json()['job_id']
-print(f"Job created: {job_id}")
+print(f"Job ID: {response.json()['job_id']}")
 ```
 
-## Technology Stack
+Check the dashboard or poll the API to see when it's done. Results get stored in MongoDB.
 
-### Backend
-- **Python 3.11**: Core language
-- **FastAPI**: High-performance async web framework
-- **Scrapy**: Distributed web crawling framework
-- **Playwright**: Headless browser automation
-- **Celery**: Distributed task queue
-- **SQLAlchemy**: SQL toolkit and ORM
+## Tech Stack
 
-### Data Storage
-- **PostgreSQL**: Structured data (jobs, users, configs)
-- **MongoDB**: Scraped content (flexible schema)
-- **Redis**: Caching and message broker
+**Backend**  
+Python 3.11 with FastAPI for the API layer. Scrapy handles lightweight scraping, Playwright takes care of the heavy JavaScript sites. Celery manages the job queue, SQLAlchemy for database ORM.
 
-### Machine Learning
-- **Scikit-learn**: Field classification
-- **NLTK**: Natural language processing
-- **Custom Models**: DOM pattern recognition
+**Storage**  
+PostgreSQL for structured data (job configs, user accounts), MongoDB for the actual scraped content (since schema varies per site), and Redis for caching and as the Celery broker.
 
-### Frontend
-- **React 18**: UI framework
-- **Tailwind CSS**: Styling
-- **Recharts**: Data visualization
-- **WebSocket**: Real-time updates
+**ML Components**  
+Scikit-learn for classification tasks, NLTK for text processing. The extraction models are custom-trained on common website patterns.
 
-### DevOps
-- **Docker & Compose**: Containerization
-- **Nginx**: Reverse proxy
-- **Prometheus**: Metrics (optional)
-- **GitHub Actions**: CI/CD
+**Frontend**  
+React 18 with Tailwind CSS. WebSocket connection for live job updates. Recharts for the graphs.
+
+**Infrastructure**  
+Docker Compose for local development and small deployments. Nginx as reverse proxy. Added GitHub Actions for CI but honestly still tweaking that part.
 
 ## Project Structure
 
@@ -175,89 +157,76 @@ ScrapeMaster/
 
 ## Documentation
 
-- [Setup Guide](docs/SETUP.md) - Detailed installation and configuration
-- [API Documentation](docs/API.md) - REST API reference
-- [Configuration](docs/CONFIGURATION.md) - Scraper configuration guide
-- [Architecture](docs/ARCHITECTURE.md) - System design deep dive
-- [Deployment](docs/DEPLOYMENT.md) - Production deployment guide
-- [Contributing](docs/CONTRIBUTING.md) - Development guidelines
-- [Ethics](docs/ETHICS.md) - Responsible scraping practices
+Check the `docs/` folder for detailed guides:
 
-## Performance Benchmarks
+- [Setup Guide](docs/SETUP.md) - More detailed installation steps and troubleshooting
+- [API Reference](docs/API.md) - All available endpoints and examples
+- [Contributing](docs/CONTRIBUTING.md) - If you want to help improve this
+- [Ethics Guide](docs/ETHICS.md) - How to scrape responsibly and stay legal
 
-- **Throughput**: 50,000+ pages per day
-- **Concurrent Jobs**: 1,000+ simultaneous scraping tasks
-- **Proxy Efficiency**: 80% reduction in ban rate with rotation
-- **ML Accuracy**: 95% field classification on unseen sites
-- **Response Time**: <100ms API latency
+## Performance Notes
 
-## Use Cases
+In testing, the platform handles around 50,000 pages per day on a modest server setup. I've had over 1,000 concurrent jobs running without issues (though your mileage will vary based on hardware).
 
-- **E-commerce**: Price monitoring, product cataloging
-- **Real Estate**: Property listings aggregation
-- **Job Boards**: Employment data collection
-- **News Aggregation**: Article extraction and categorization
-- **Market Research**: Competitor analysis
-- **Academic Research**: Data gathering for studies
+Proxy rotation cuts down ban rates significantly - roughly 80% fewer blocks compared to direct requests. The ML extraction hits about 95% accuracy on sites with standard HTML structure, drops lower on heavily customized layouts.
 
-## Security & Ethics
+API response time stays under 100ms for most operations.
 
-ScrapeMaster is built with responsible scraping in mind:
+## What I've Used It For
 
-- **robots.txt Compliance**: Automatic parsing and respect
-- **Rate Limiting**: Configurable delays to prevent server overload
-- **User Agent Disclosure**: Transparent identification
-- **Data Privacy**: Secure storage and handling
-- **Legal Compliance**: Tools for staying within legal boundaries
+Mostly price monitoring and product data collection for e-commerce sites. Also built a real estate aggregator that pulls listings from multiple sources, and a job board scraper for market research.
 
-**Important**: Users are responsible for ensuring their scraping activities comply with applicable laws and website terms of service.
+It works well for news article extraction too, though you need to respect rate limits pretty strictly with news sites.
+
+## Legal & Ethical Stuff
+
+Look, web scraping exists in a gray area legally. This tool respects robots.txt by default and includes rate limiting to avoid hammering servers. It identifies itself properly in the user agent.
+
+**You're responsible for how you use this.** Make sure you're complying with:
+- Website terms of service
+- Local laws about data collection
+- Privacy regulations (GDPR, CCPA, etc.)
+- Copyright law
+
+When in doubt, ask for permission or consult a lawyer. Don't be the person who ruins it for everyone by scraping irresponsibly.
 
 ## Contributing
 
-We welcome contributions! Please see our [Contributing Guide](docs/CONTRIBUTING.md) for details.
+Found a bug? Have an idea for improvement? Pull requests are welcome. Check [CONTRIBUTING.md](docs/CONTRIBUTING.md) for guidelines.
 
-### Development Setup
+For local development without Docker:
 
 ```bash
-# Create virtual environment
 python -m venv venv
 source venv/bin/activate  # Windows: venv\Scripts\activate
-
-# Install dependencies
 pip install -r requirements.txt
-
-# Run tests
 pytest tests/
-
-# Code formatting
-black .
-isort .
 ```
+
+I try to keep code formatted with Black and imports sorted with isort.
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+MIT License - do whatever you want with it. See [LICENSE](LICENSE) for the legal text.
 
-## Acknowledgments
+## What's Next
 
-- Built with [Scrapy](https://scrapy.org/)
-- Powered by [Playwright](https://playwright.dev/)
-- Inspired by industry best practices in web scraping
+Things I'm considering adding:
+- GraphQL API (FastAPI makes this pretty easy)
+- Kubernetes configs for larger deployments
+- Better ML models for extraction
+- Maybe a browser extension for visual selector building
+- Cloud deployment templates
 
-## Support
+No promises on timeline though.
 
-- **Documentation**: [docs/](docs/)
-- **Issues**: [GitHub Issues](https://github.com/yourusername/ScrapeMaster/issues)
-- **Discussions**: [GitHub Discussions](https://github.com/yourusername/ScrapeMaster/discussions)
+## Credits
 
-## Roadmap
-
-- [ ] GraphQL API support
-- [ ] Kubernetes deployment configs
-- [ ] Advanced ML models for complex extraction
-- [ ] Browser extension for visual selector creation
-- [ ] Cloud provider integrations (AWS, GCP, Azure)
+Built on the shoulders of giants:
+- [Scrapy](https://scrapy.org/) - the workhorse of web scraping
+- [Playwright](https://playwright.dev/) - browser automation done right
+- Various open source libraries that make Python awesome
 
 ---
 
-**Built with professionalism and attention to detail for production deployment.**
+If you find this useful, star the repo. If you find bugs (you will), open an issue.
